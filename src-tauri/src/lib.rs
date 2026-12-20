@@ -9,6 +9,12 @@ fn set_clipboard(text: String) {
     }
 }
 
+#[tauri::command]
+fn get_current_clipboard() -> Option<String> {
+    let mut clipboard = Clipboard::new().ok()?;
+    clipboard.get_text().ok()
+}
+
 fn start_clipboard_watcher(app: tauri::AppHandle) {
     thread::spawn(move || {
         let mut clipboard = Clipboard::new().unwrap();
@@ -30,7 +36,7 @@ fn start_clipboard_watcher(app: tauri::AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![set_clipboard])
+        .invoke_handler(tauri::generate_handler![set_clipboard, get_current_clipboard])
         .setup(|app| {
             // Clone the handle for the background thread
             start_clipboard_watcher(app.handle().clone());
